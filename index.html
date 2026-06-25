@@ -1,0 +1,246 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Cửa Hàng Dinh Dưỡng Cao Cấp</title>
+    <style>
+        :root {
+            --primary: #2e7d32;
+            --secondary: #f5f5f5;
+            --text: #333;
+        }
+        body {
+            font-family: Arial, sans-serif;
+            margin: 0;
+            padding: 0;
+            background-color: #f0f4f1;
+            color: var(--text);
+        }
+        header {
+            background-color: var(--primary);
+            color: white;
+            padding: 20px;
+            text-align: center;
+        }
+        .search-bar {
+            margin-top: 15px;
+            padding: 10px;
+            width: 80%;
+            max-width: 400px;
+            border: none;
+            border-radius: 5px;
+            font-size: 16px;
+        }
+        .container {
+            display: flex;
+            flex-wrap: wrap;
+            max-width: 1200px;
+            margin: 20px auto;
+            gap: 20px;
+            padding: 0 15px;
+        }
+        .main-content {
+            flex: 2;
+            min-width: 300px;
+        }
+        .sidebar {
+            flex: 1;
+            min-width: 300px;
+            background: white;
+            padding: 20px;
+            border-radius: 8px;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+        }
+        .product-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
+            gap: 20px;
+        }
+        .product-card {
+            background: white;
+            padding: 15px;
+            border-radius: 8px;
+            box-shadow: 0 2px 5px rgba(0,0,0,0.1);
+            text-align: center;
+        }
+        .product-card img {
+            width: 100%;
+            height: 180px;
+            object-fit: cover;
+            border-radius: 5px;
+        }
+        .price {
+            color: #d32f2f;
+            font-weight: bold;
+            font-size: 1.1em;
+            margin: 10px 0;
+        }
+        .pagination {
+            display: flex;
+            justify-content: center;
+            margin-top: 20px;
+            gap: 10px;
+        }
+        .pagination button {
+            padding: 8px 15px;
+            border: none;
+            background-color: var(--primary);
+            color: white;
+            border-radius: 5px;
+            cursor: pointer;
+        }
+        .pagination button:disabled {
+            background-color: #ccc;
+            cursor: not-allowed;
+        }
+        iframe {
+            width: 100%;
+            height: 750px; /* Đã tăng chiều cao để vừa với form của bạn */
+            border: none;
+        }
+        .payment-section {
+            margin-top: 20px;
+            text-align: center;
+            padding-top: 20px;
+            border-top: 2px dashed #ccc;
+        }
+        .btn-pay {
+            background-color: #d32f2f;
+            color: white;
+            padding: 12px 20px;
+            border: none;
+            border-radius: 5px;
+            cursor: pointer;
+            font-size: 16px;
+            font-weight: bold;
+            width: 100%;
+        }
+        #qr-code {
+            display: none;
+            margin-top: 15px;
+        }
+        #qr-code img {
+            width: 80%;
+            max-width: 250px;
+            border-radius: 10px;
+        }
+    </style>
+</head>
+<body>
+
+    <header>
+        <h1>Cửa Hàng Dinh Dưỡng Cao Cấp</h1>
+        <p>Sâm Hàn Quốc, Yến Sào, Đông Trùng Hạ Thảo & Bổ Não</p>
+        <input type="text" id="searchInput" class="search-bar" placeholder="Tìm kiếm sản phẩm...">
+    </header>
+
+    <div class="container">
+        <div class="main-content">
+            <h2 id="no-result" style="display: none; text-align: center;">Không tìm thấy sản phẩm.</h2>
+            <div class="product-grid" id="productGrid">
+                </div>
+            <div class="pagination" id="paginationControls">
+                </div>
+        </div>
+
+        <div class="sidebar">
+            <h3>🛒 Đặt hàng nhanh</h3>
+            <p>Vui lòng điền thông tin vào form dưới đây:</p>
+            
+            <iframe src="https://docs.google.com/forms/d/e/1FAIpQLSdonYI1jiXKc-XnuXhk8jW_6a3BfY0CggZWljnuZOI1hYKiWg/viewform?embedded=true" frameborder="0" marginheight="0" marginwidth="0">Đang tải…</iframe>
+            
+            <div class="payment-section">
+                <button class="btn-pay" onclick="showQR()">Tôi đã gửi Form - Hiện QR Thanh toán</button>
+                <div id="qr-code">
+                    <p>Quét mã QR dưới đây để thanh toán:</p>
+                    <img src="https://via.placeholder.com/300x300.png?text=QR+Code+Thanh+Toan" alt="Mã QR Thanh Toán">
+                    <p style="font-size: 14px; color: #555;">Nội dung CK: <strong>SĐT + Tên người đặt</strong></p>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Danh sách 8 sản phẩm ĐÃ CẬP NHẬT ẢNH THẬT
+        const products = [
+            { id: 1, name: "Hồng Sâm Củ Khô Hàn Quốc", price: "2.500.000đ", img: "https://upload.wikimedia.org/wikipedia/commons/d/d8/Insam_%28ginseng%29.jpg" },
+            { id: 2, name: "Yến Sào Khánh Hòa Tinh Chế", price: "3.200.000đ", img: "https://vi.wikipedia.org/wiki/Y%E1%BA%BFn_s%C3%A0o#/media/T%E1%BA%ADp_tin:SwiftletBirdNests.jpg" },
+            { id: 3, name: "Đông Trùng Hạ Thảo Tây Tạng", price: "1.800.000đ", img: "https://vi.wikipedia.org/wiki/%C4%90%C3%B4ng_tr%C3%B9ng_h%E1%BA%A1_th%E1%BA%A3o#/media/T%E1%BA%ADp_tin:Cordyceps_sinensis.jpg" },
+            { id: 4, name: "Viên Uống Bổ Não Ginkgo", price: "450.000đ", img: "https://images.unsplash.com/photo-1584308666744-24d5c474f2ae?q=80&w=600&auto=format&fit=crop" },
+            { id: 5, name: "Cao Hồng Sâm Cô Đặc", price: "1.900.000đ", img: "https://koreashop24h.com/userdata/6753/wp-content/uploads/2023/08/cao-hong-sam-co-dac-han-quoc-koreashop24h.png" },
+            { id: 6, name: "Nước Yến Sào Đường Phèn", price: "280.000đ", img: "https://yanyen.vn/wp-content/uploads/2023/04/ycs-duong-phen.jpg" },
+            { id: 7, name: "Nấm Linh Chi Hàn Quốc", price: "1.200.000đ", img: "https://vi.wikipedia.org/wiki/N%E1%BA%A5m_linh_chi#/media/T%E1%BA%ADp_tin:Ganoderma_lucidum_01.jpg" },
+            { id: 8, name: "Hoạt Huyết Dưỡng Não", price: "150.000đ", img: "https://images.unsplash.com/photo-1587854692152-cbe660dbde88?q=80&w=600&auto=format&fit=crop" }
+        ];
+
+        let currentPage = 1;
+        const itemsPerPage = 4;
+        let filteredProducts = [...products];
+
+        const grid = document.getElementById('productGrid');
+        const pagination = document.getElementById('paginationControls');
+        const searchInput = document.getElementById('searchInput');
+        const noResult = document.getElementById('no-result');
+
+        // Hàm render sản phẩm
+        function renderProducts() {
+            grid.innerHTML = '';
+            const start = (currentPage - 1) * itemsPerPage;
+            const end = start + itemsPerPage;
+            const currentItems = filteredProducts.slice(start, end);
+
+            if (filteredProducts.length === 0) {
+                noResult.style.display = 'block';
+            } else {
+                noResult.style.display = 'none';
+                currentItems.forEach(product => {
+                    grid.innerHTML += `
+                        <div class="product-card">
+                            <img src="${product.img}" alt="${product.name}">
+                            <h3>${product.name}</h3>
+                            <div class="price">${product.price}</div>
+                        </div>
+                    `;
+                });
+            }
+            renderPagination();
+        }
+
+        // Hàm render nút phân trang
+        function renderPagination() {
+            pagination.innerHTML = '';
+            const totalPages = Math.ceil(filteredProducts.length / itemsPerPage);
+            if (totalPages <= 1) return;
+
+            const prevBtn = document.createElement('button');
+            prevBtn.innerText = 'Trang trước';
+            prevBtn.disabled = currentPage === 1;
+            prevBtn.onclick = () => { currentPage--; renderProducts(); };
+            pagination.appendChild(prevBtn);
+
+            const nextBtn = document.createElement('button');
+            nextBtn.innerText = 'Trang sau';
+            nextBtn.disabled = currentPage === totalPages;
+            nextBtn.onclick = () => { currentPage++; renderProducts(); };
+            pagination.appendChild(nextBtn);
+        }
+
+        // Chức năng tìm kiếm
+        searchInput.addEventListener('input', (e) => {
+            const keyword = e.target.value.toLowerCase();
+            filteredProducts = products.filter(p => p.name.toLowerCase().includes(keyword));
+            currentPage = 1; // Reset về trang 1 khi tìm kiếm
+            renderProducts();
+        });
+
+        // Chức năng hiện mã QR
+        function showQR() {
+            document.getElementById('https://q.me-qr.com/9zjymfvq').style.display = 'block';
+        }
+
+        // Khởi chạy lần đầu
+        renderProducts();
+    </script>
+</body>
+</html>
